@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - Profile</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.1);
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+             width: 100%;
+             max-width: 600px;
+             padding: 100px 20px 40px;
+             box-sizing: border-box;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            position: fixed;
+            top: 0; 
+            left: 0; 
+            right: 0;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 24px;
+            z-index: 1000;
+            gap: 10px;
+            box-sizing: border-box;
+        }
+
+        .nav-btn, .dropbtn {
+            background: transparent;
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-btn:hover, .dropbtn:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* Notification Badge */
+        .badge {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: 700;
+            display: none;
+        }
+
+        /* Dropdown Menu */
+        .dropdown { 
+            position: relative; 
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 180px;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-content a {
+            color: var(--text-main);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover { 
+            background: var(--bg-body); 
+        }
+
+        .show { 
+            display: block; 
+        }
+
+        /* Profile Header Card */
+        .profile-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 40px 30px;
+            text-align: center;
+            margin-bottom: 32px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .avatar {
+            width: 90px; 
+            height: 90px;
+            background: linear-gradient(135deg, var(--accent), #a5b4fc);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 36px; 
+            color: white; 
+            font-weight: 700;
+        }
+
+        .u-name { 
+            margin: 10px 0 20px; 
+            font-size: 24px; 
+            font-weight: 700; 
+        }
+
+        .stats { 
+            display: flex; 
+            justify-content: center; 
+            gap: 40px; 
+            margin-bottom: 20px; 
+        }
+
+        .stat-item { 
+            text-decoration: none; 
+            color: inherit; 
+        }
+
+        .stat-item b { 
+            display: block; 
+            font-size: 18px; 
+            color: var(--text-main); 
+        }
+
+        .stat-item span { 
+            font-size: 13px; 
+            color: var(--text-muted); 
+        }
+
+        .btn-follow {
+            background: white;
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-follow.following {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Post Creation Area */
+        .create-post {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        textarea {
+            width: 100%;
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            color: var(--text-main);
+            resize: none;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+            font-family: 'Noto Sans Sinhala', sans-serif;
+            font-size: 15px;
+            outline: none;
+        }
+
+        textarea:focus { 
+            background: #fff; 
+            border-color: var(--accent); 
+        }
+
+        .btn-post {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Post Cards */
+        .post-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .post-user-name { 
+            color: var(--text-main); 
+            font-weight: 700; 
+            text-decoration: none; 
+            font-size: 15px; 
+        }
+
+        .post-header { 
+            font-size: 12px; 
+            color: var(--text-muted); 
+            margin: 4px 0 12px; 
+            display: flex; 
+            justify-content: space-between; 
+        }
+
+        .post-content { 
+            margin: 16px 0;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #334155;
+            white-space: pre-wrap;
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif; 
+            word-wrap: break-word;
+        }
+
+        .content-collapsed {
+            display: -webkit-box;
+            -webkit-line-clamp: 6; 
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .see-more-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 16px;
+            display: none; 
+        }
+
+        .post-actions { 
+            display: flex; 
+            gap: 20px; 
+            padding-top: 16px; 
+            border-top: 1px solid #f1f5f9; 
+            align-items: center; 
+        }
+
+        .action-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+            border: none;
+            background: none;
+            display: flex;
+            align-items: center;
+            padding: 0;
+            color: #ef4444;
+        }
+
+        .like-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+        }
+
+        .like-btn.liked { 
+            color: #ef4444; 
+        }
+
+        .coffee-btn { 
+            color: #f59e0b; 
+        }
+
+        .coffee-btn:hover { 
+            color: #d97706; 
+            transform: scale(1.1); 
+        }
+
+        .report-btn { 
+            color: #e29595; 
+        }
+
+        .report-btn:hover { 
+            color: #ef4444; 
+        }
+
+        /* Responsive Improvements for Smaller Devices */
+        @media (max-width: 500px) {
+            .top-nav {
+                padding: 0 12px;
+                justify-content: space-between;
+            }
+            .nav-btn, .dropbtn {
+                padding: 6px 10px;
+                font-size: 13px;
+                gap: 4px;
+            }
+            .container {
+                padding: 84px 12px 24px;
+            }
+            .profile-card {
+                padding: 24px 16px;
+                margin-bottom: 20px;
+                border-radius: var(--radius-md);
+            }
+            .avatar {
+                width: 76px;
+                height: 76px;
+                font-size: 30px;
+            }
+            .u-name {
+                font-size: 20px;
+                margin: 8px 0 16px;
+            }
+            .stats {
+                gap: 24px;
+                margin-bottom: 16px;
+            }
+            .stat-item b {
+                font-size: 16px;
+            }
+            .stat-item span {
+                font-size: 12px;
+            }
+            .create-post {
+                padding: 16px;
+                margin-bottom: 20px;
+                border-radius: var(--radius-md);
+            }
+            textarea {
+                padding: 12px;
+                font-size: 14px;
+            }
+            .post-card {
+                padding: 16px;
+                margin-bottom: 16px;
+                border-radius: var(--radius-md);
+            }
+            .post-content {
+                font-size: 14px;
+                margin: 12px 0;
+            }
+            .post-actions {
+                gap: 20px;
+                justify-content: flex-start;
+            }
+            .action-btn {
+                font-size: 18px;
+                padding: 0;
+            }
+            .dropdown-content {
+                right: -4px;
+                min-width: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <a href="index.html" class="nav-btn"><i class="fa-solid fa-earth-americas"></i> Home</a>
+    
+    <div class="notif-dropdown">
+        <button class="nav-btn" onclick="toggleNotifDropdown()">
+            <i class="fa-solid fa-bell"></i>
+            <span class="badge" id="notif-badge">0</span>
+        </button>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn" id="nav-user-name" onclick="toggleDropdown()">
+            Loading... <i class="fa-solid fa-caret-down"></i>
+        </button>
+        <div class="dropdown-content" id="myDropdown">
+            <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="settings.html"><i class="fa-solid fa-user-gear"></i> Settings</a>
+            <a href="coffee.html"><i class="fa-solid fa-mug-hot"></i> Buy Me Coffee</a>
+            <a href="legal.html"><i class="fa-solid fa-scale-balanced"></i> Legal Center</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> About Us</a>
+            <a href="contact.html"><i class="fa-solid fa-envelope"></i> Contact Us</a> 
+            <a href="#" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="profile-card">
+        <div class="avatar" id="u-avatar-initial">?</div>
+        <h2 class="u-name" id="u-name">Loading...</h2>
+        <div class="stats">
+            <a href="followers.html" id="followers-link" class="stat-item">
+                <b id="count-followers">0</b><span>Followers</span>
+            </a>
+            <a href="following.html" id="following-link" class="stat-item">
+                <b id="count-following">0</b><span>Following</span>
+            </a>
+        </div>
+        <button id="follow-btn" class="btn-follow" style="display: none;" onclick="toggleFollow()">Follow</button>
+    </div>
+
+    <div class="create-post" id="create-post-area">
+        <textarea id="post-text" rows="3" placeholder="What's on your mind?"></textarea>
+        <div style="text-align: right;">
+            <button class="btn-post" onclick="createPost()">Post</button>
+        </div>
+    </div>
+
+    <div id="feed"></div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://pmwiqfloshdpaukfriko.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtd2lxZmxvc2hkcGF1a2ZyaWtvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2OTcwODcsImV4cCI6MjA5NDI3MzA4N30.fyUIVBkpIsQ6pmAtEjvyn9xaNnM_n7D_4DhQtU3V_DU";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let viewingUserId = null;
+    let isFollowing = false;
+
+    function toggleDropdown() { 
+        document.getElementById("myDropdown").classList.toggle("show"); 
+    }
+
+    // Directs the user instantly to the notification subpage
+    function toggleNotifDropdown() {
+        window.location.href = 'notifications.html';
+    }
+    
+    window.onclick = function(e) { 
+        if (!e.target.closest('.dropdown')) { 
+            const dropdown = document.getElementById("myDropdown"); 
+            if (dropdown) dropdown.classList.remove('show'); 
+        } 
+    }
+
+    async function init() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) { window.location.href = 'index.html'; return; }
+        currentUser = user;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        viewingUserId = urlParams.get('id') || currentUser.id;
+
+        await fetchNavbarData(); 
+        await fetchProfileData(); 
+        fetchPosts();
+        
+        if (viewingUserId === currentUser.id) {
+            fetchReportBadgeCount();
+        }
+    }
+
+    async function fetchNavbarData() {
+        let { data } = await supabaseClient.from('profiles').select('full_name').eq('id', currentUser.id).single();
+        if (data) {
+            document.getElementById('nav-user-name').innerHTML = `${data.full_name} <i class="fa-solid fa-caret-down"></i>`;
+        }
+    }
+
+    async function fetchProfileData() {
+        let { data } = await supabaseClient.from('profiles').select('*').eq('id', viewingUserId).single();
+        const { count: followersCount } = await supabaseClient.from('followers').select('*', { count: 'exact', head: true }).eq('following_id', viewingUserId);
+        const { count: followingCount } = await supabaseClient.from('followers').select('*', { count: 'exact', head: true }).eq('follower_id', viewingUserId);
+
+        if (data) {
+            document.getElementById('u-name').innerText = data.full_name;
+            document.getElementById('count-followers').innerText = followersCount || 0;
+            document.getElementById('count-following').innerText = followingCount || 0;
+            document.getElementById('u-avatar-initial').innerText = data.full_name ? data.full_name.charAt(0).toUpperCase() : '?';
+
+            document.getElementById('followers-link').href = `followers.html?id=${viewingUserId}`;
+            document.getElementById('following-link').href = `following.html?id=${viewingUserId}`;
+
+            if (viewingUserId === currentUser.id) {
+                document.getElementById('follow-btn').style.display = "none";
+                document.getElementById('create-post-area').style.display = "block";
+            } else {
+                document.getElementById('follow-btn').style.display = "inline-block";
+                document.getElementById('create-post-area').style.display = "none";
+                checkFollowStatus();
+            }
+        }
+    }
+
+    async function checkFollowStatus() {
+        const { data } = await supabaseClient.from('followers').select('*').eq('follower_id', currentUser.id).eq('following_id', viewingUserId).maybeSingle();
+        isFollowing = !!data;
+        updateFollowUI();
+    }
+
+    async function toggleFollow() {
+        if (isFollowing) {
+            await supabaseClient.from('followers').delete().eq('follower_id', currentUser.id).eq('following_id', viewingUserId);
+            isFollowing = false;
+        } else {
+            await supabaseClient.from('followers').insert([{ follower_id: currentUser.id, following_id: viewingUserId }]);
+            isFollowing = true;
+        }
+        updateFollowUI();
+        const { count: followersCount } = await supabaseClient.from('followers').select('*', { count: 'exact', head: true }).eq('following_id', viewingUserId);
+        document.getElementById('count-followers').innerText = followersCount || 0;
+    }
+
+    function updateFollowUI() {
+        const btn = document.getElementById('follow-btn');
+        btn.innerText = isFollowing ? "Following" : "Follow";
+        isFollowing ? btn.classList.add('following') : btn.classList.remove('following');
+    }
+
+    async function createPost() {
+        const content = document.getElementById('post-text').value.trim();
+        if (!content) return;
+        await supabaseClient.from('posts').insert([{ user_id: currentUser.id, content: content }]);
+        document.getElementById('post-text').value = "";
+        fetchPosts();
+    }
+
+    function timeAgo(date) {
+        const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+        let interval = Math.floor(seconds / 31536000);
+        if (interval >= 1) return interval + "y ago";
+        interval = Math.floor(seconds / 86400);
+        if (interval >= 1) return interval + "d ago";
+        interval = Math.floor(seconds / 3600);
+        if (interval >= 1) return interval + "h ago";
+        return Math.floor(seconds / 60) + "m ago";
+    }
+
+    function toggleContent(postId) {
+        const contentDiv = document.querySelector(`#post-${postId} .post-content`);
+        const btn = document.querySelector(`#post-${postId} .see-more-btn`);
+        if (contentDiv.classList.contains('content-collapsed')) {
+            contentDiv.classList.remove('content-collapsed');
+            btn.innerText = "Show less";
+        } else {
+            contentDiv.classList.add('content-collapsed');
+            btn.innerText = "See more";
+        }
+    }
+
+    /* Fetches and aggregates the badge count directly from Supabase query logic */
+    async function fetchReportBadgeCount() {
+        const { data: posts } = await supabaseClient
+            .from('posts')
+            .select(`id, reports(id)`)
+            .eq('user_id', currentUser.id);
+
+        const badge = document.getElementById('notif-badge');
+        if (!posts) return;
+
+        const reportedPosts = posts.filter(post => post.reports && post.reports.length > 0);
+        
+        if (reportedPosts.length === 0) {
+            badge.style.display = 'none';
+        } else {
+            badge.innerText = reportedPosts.length;
+            badge.style.display = 'block';
+        }
+    }
+
+    async function fetchPosts() {
+        const { data: posts } = await supabaseClient
+            .from('posts')
+            .select(`*, likes(user_id), reports(id), profiles:user_id (full_name, coffee_link)`)
+            .eq('user_id', viewingUserId)
+            .order('created_at', { ascending: false });
+            
+        const feed = document.getElementById('feed');
+        feed.innerHTML = "";                        
+        
+        if (posts) {
+            const filteredPosts = posts.filter(post => !post.reports || post.reports.length < 10);
+
+            filteredPosts.forEach(post => {
+                const likeCount = post.likes ? post.likes.length : 0;
+                const isLiked = post.likes ? post.likes.some(l => l.user_id === currentUser.id) : false;                                                                
+                const postDiv = document.createElement('div');
+                postDiv.className = 'post-card';
+                postDiv.id = `post-${post.id}`;                                                                
+                
+                postDiv.innerHTML = `
+                    <a href="profile.html?id=${post.user_id}" class="post-user-name">${post.profiles?.full_name || "Unknown User"}</a>
+                    <div class="post-header">
+                        <span><i class="fa-regular fa-clock"></i> ${timeAgo(post.created_at)}</span>
+                        ${post.user_id === currentUser.id ? `<i class="fa-solid fa-trash-can action-btn delete-btn" style="color:#e29595;" onclick="deletePost('${post.id}')"></i>` : ''}
+                    </div>
+                    <div class="post-content content-collapsed"></div>
+                    <button class="see-more-btn" onclick="toggleContent('${post.id}')">See more</button>
+                    <div class="post-actions">
+                        <div class="like-container">
+                            <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}', this)">
+                                <i class="fa-${isLiked ? 'solid' : 'regular'} fa-heart"></i>
+                            </button>
+                            <span class="like-count" id="count-${post.id}" style="font-size:13px; font-weight:600;">${likeCount}</span>
+                        </div>
+                        <a href="${post.profiles?.coffee_link || '#'}" target="_blank" class="action-btn coffee-btn"><i class="fa-solid fa-mug-hot"></i></a>
+                        <i class="fa-solid fa-flag action-btn report-btn" onclick="reportPost('${post.id}')"></i>
+                    </div>`;                                                                
+                
+                const contentDiv = postDiv.querySelector('.post-content');
+                contentDiv.textContent = post.content;                                                                
+                feed.appendChild(postDiv);
+
+                const seeMoreBtn = postDiv.querySelector('.see-more-btn');
+                if (contentDiv.scrollHeight > 160) { 
+                    seeMoreBtn.style.display = 'block';
+                } else {
+                    contentDiv.classList.remove('content-collapsed');
+                }
+            });
+        }
+    }
+
+    async function toggleLike(postId, btnElement) {
+        const isLiked = btnElement.classList.contains('liked');
+        const countSpan = document.getElementById(`count-${postId}`);
+        let currentCount = parseInt(countSpan.innerText);
+        
+        if (isLiked) {
+            await supabaseClient.from('likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);
+            btnElement.classList.remove('liked');
+            btnElement.innerHTML = '<i class="fa-regular fa-heart"></i>';
+            countSpan.innerText = currentCount - 1;
+        } else {
+            await supabaseClient.from('likes').insert([{ post_id: postId, user_id: currentUser.id }]);
+            btnElement.classList.add('liked');
+            btnElement.innerHTML = '<i class="fa-solid fa-heart"></i>';
+            countSpan.innerText = currentCount + 1;
+        }
+    }
+
+    async function deletePost(id) { 
+        if (confirm("Are you sure you want to delete this?")) { 
+            await supabaseClient.from('posts').delete().eq('id', id); 
+            fetchPosts(); 
+            if (viewingUserId === currentUser.id) fetchReportBadgeCount();
+        } 
+    }
+
+    async function reportPost(postId) {
+        const options = [
+            "Copyright Infringement",
+            "Adult Content / Nudity",
+            "Divisive Politics",
+            "Hate Speech",
+            "Fraud / Scam",
+            "Spam"
+        ];                                
+        
+        let message = "Why are you reporting this post?\n\n";
+        options.forEach((opt, index) => { message += `${index + 1}. ${opt}\n`; });                                
+        
+        const choice = prompt(message + "\nEnter the number of your reason:");                                
+        
+        if (choice && choice > 0 && choice <= options.length) {
+            const selectedReason = options[choice - 1];
+            const { error } = await supabaseClient.from('reports').insert([{
+                post_id: postId,
+                reporter_id: currentUser.id,
+                reason: selectedReason
+            }]);
+
+            if (!error) {
+                alert(`Thank you. This post has been reported for: ${selectedReason}. We will review it shortly.`);
+                fetchPosts();
+                if (viewingUserId === currentUser.id) fetchReportBadgeCount();
+            } else {
+                alert("Error submitting report. Please try again.");
+            }
+        }
+    }
+
+    async function handleLogout() { 
+        await supabaseClient.auth.signOut(); 
+        window.location.href = 'index.html'; 
+    }
+    
+    init();
+</script>
+</body>
+</html>

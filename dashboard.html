@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>    
+    <meta charset="UTF-8">    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">    
+    <title>Creator Dashboard - Monetization</title>    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">    
+    <style>        
+        :root {            
+            --bg-body: #f8fafc;            
+            --bg-card: #ffffff;            
+            --text-main: #0f172a;            
+            --text-muted: #64748b;            
+            --accent: #6366f1;            
+            --accent-soft: rgba(99, 102, 241, 0.1);            
+            --border-color: #e2e8f0;            
+            --radius-lg: 16px;            
+            --radius-md: 12px;            
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);            
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);            
+            --pastel-pink: #f472b6;        
+        }        
+        body {            
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;            
+            background-color: var(--bg-body);            
+            color: var(--text-main);            
+            margin: 0;            
+            padding: 20px;        
+        }        
+        .wrapper {             
+            max-width: 900px;             
+            margin: 40px auto;         
+        }        
+        .stats-container {             
+            display: grid;             
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));             
+            gap: 20px;             
+            margin-bottom: 40px;         
+        }        
+        .card {            
+            background: var(--bg-card);            
+            padding: 30px;            
+            border-radius: var(--radius-lg);            
+            border: 1px solid var(--border-color);            
+            text-align: center;            
+            box-shadow: var(--shadow-sm);        
+        }        
+        .card i {             
+            font-size: 28px;             
+            margin-bottom: 15px;             
+            display: block;             
+            color: var(--accent);         
+        }        
+        .card h2 {             
+            font-size: 38px;             
+            margin: 0;             
+            font-weight: 700;        
+        }        
+        .card p {             
+            color: var(--text-muted);             
+            font-size: 14px;             
+            margin: 8px 0 0;         
+        }        
+        .eligibility-card {            
+            background: var(--bg-card);            
+            padding: 35px;            
+            border-radius: var(--radius-lg);            
+            border: 1px solid var(--border-color);            
+            margin-bottom: 40px;            
+            box-shadow: var(--shadow-md);        
+        }        
+        .eligibility-card h3 {             
+            margin: 0 0 25px;             
+            font-size: 22px;             
+            display: flex;             
+            align-items: center;             
+            gap: 12px;             
+            font-weight: 700;        
+        }        
+        .prog-block { margin-bottom: 30px; }        
+        .prog-info {             
+            display: flex;             
+            justify-content: space-between;             
+            margin-bottom: 12px;             
+            font-size: 14px;             
+            font-weight: 500;        
+        }        
+        .bar-trail {             
+            background: #f1f5f9;             
+            height: 12px;            
+            border-radius: 10px;             
+            overflow: hidden;         
+        }        
+        .bar-lead {             
+            height: 100%;             
+            width: 0%;             
+            background: linear-gradient(90deg, var(--pastel-pink), var(--accent));             
+            transition: 2s cubic-bezier(0.2, 0.8, 0.2, 1);         
+        }        
+        .status-pill {            
+            display: inline-block;            
+            padding: 8px 20px;            
+            border-radius: 100px;            
+            font-size: 13px;            
+            font-weight: 600;            
+            margin-top: 10px;        
+        }        
+        .pending { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }        
+        .active { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }        
+        .back-link {            
+            color: var(--accent);            
+            text-decoration: none;            
+            font-size: 14px;            
+            font-weight: 500;        
+        }
+        /* Anti-Fraud Notice Style */
+        .policy-notice {
+            margin-bottom: 30px; /* Changed from margin-top to margin-bottom for placement change */
+            padding: 20px;
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+            border-radius: var(--radius-md);
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .policy-notice i {
+            color: #ef4444;
+            font-size: 20px;
+            margin-top: 2px;
+        }
+        .policy-text h4 {
+            margin: 0 0 6px 0;
+            color: #991b1b;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .policy-text p {
+            margin: 0;
+            color: #7f1d1d;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">        
+        <h1 style="font-size: 26px; margin: 0;">Creator Insights</h1>        
+        <a href="profile.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>    
+    </div>    
+
+    <div class="stats-container">        
+        <div class="card">            
+            <i class="fa-solid fa-users"></i>            
+            <h2 id="num-f">0</h2>            
+            <p>Total Followers</p>        
+        </div>        
+        <div class="card">            
+            <i class="fa-solid fa-heart" style="color: var(--pastel-pink);"></i>            
+            <h2 id="num-l">0</h2>            
+            <p>Lifetime Likes</p>        
+        </div>        
+        <div class="card">            
+            <i class="fa-solid fa-wallet" style="color: #10b981;"></i>            
+            <h2 id="num-e">$0.00</h2>            
+            <p id="revenue-status">Minimum Payout: $100.00</p>        
+        </div>    
+    </div>    
+
+    <div class="eligibility-card">        
+        <!-- Anti-Fraud Single Account Policy Placed Just Above Monetization Journey Title -->
+        <div class="policy-notice">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div class="policy-text">
+                <h4>Strict Single Account Policy</h4>
+                <p>Each creator is strictly permitted to maintain only <strong>one account</strong>. Creating multiple accounts sharing the same name, bank details, or physical address is a direct violation of our terms. If detected, <strong>all associated accounts will be permanently blocked</strong> and any pending payouts will be forfeited.</p>
+            </div>
+        </div>
+
+        <h3><i class="fa-solid fa-chart-line"></i> Monetization Journey</h3>                
+        <div class="prog-block">            
+            <div class="prog-info">                
+                <span id="f-count-label">Followers: 0 / 2,000</span>                
+                <span id="f-label">0%</span>            
+            </div>            
+            <div class="bar-trail"><div class="bar-lead" id="f-bar"></div></div>        
+        </div>        
+
+        <div class="prog-block">            
+            <div class="prog-info">                
+                <span id="l-count-label">Total Likes: 0 / 50,000</span>                
+                <span id="l-label">0%</span>            
+            </div>            
+            <div class="bar-trail"><div class="bar-lead" id="l-bar"></div></div>        
+        </div>        
+
+        <div id="monetize-status" class="status-pill pending">            
+            <i class="fa-solid fa-clock"></i> Not Eligible Yet        
+        </div>    
+    </div>
+</div>
+
+<script>    
+    const SUPABASE_URL = "https://hitozwkuouewwevatclt.supabase.co";    
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpdG96d2t1b3Vld3dldmF0Y2x0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxNjA4NjMsImV4cCI6MjA5NDczNjg2M30.nAYOx7sGN_XYnsi5SN3t-XgywwfFhILageRtYFtzWm4";    
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);    
+
+    async function syncDashboard() {        
+        const { data: { user } } = await supabaseClient.auth.getUser();        
+        if (!user) return;        
+
+        // 1. Fetch Follower Count        
+        const { count: fCount } = await supabaseClient.from('followers').select('*', { count: 'exact', head: true }).eq('following_id', user.id);        
+
+        // 2. Fetch Total Likes        
+        const { data: posts } = await supabaseClient.from('posts').select('id').eq('user_id', user.id);                
+        let totalLikes = 0;        
+        if (posts) {            
+            for (let post of posts) {                
+                const { count: lCount } = await supabaseClient.from('likes').select('*', { count: 'exact', head: true }).eq('post_id', post.id);                
+                totalLikes += (lCount || 0);            
+            }        
+        }        
+
+        const finalFCount = fCount || 0;        
+        document.getElementById('num-f').innerText = finalFCount.toLocaleString();        
+        document.getElementById('num-l').innerText = totalLikes.toLocaleString();        
+
+        // UPDATED CRITERIA        
+        const fTarget = 2000;        
+        const lTarget = 50000;        
+        const minPayout = 100;        
+
+        document.getElementById('f-count-label').innerText = `Followers: ${finalFCount.toLocaleString()} / ${fTarget.toLocaleString()}`;        
+        document.getElementById('l-count-label').innerText = `Total Likes: ${totalLikes.toLocaleString()} / ${lTarget.toLocaleString()}`;        
+
+        const fPerc = Math.min((finalFCount / fTarget) * 100, 100);        
+        const lPerc = Math.min((totalLikes / lTarget) * 100, 100);        
+
+        document.getElementById('f-bar').style.width = fPerc + "%";        
+        document.getElementById('f-label').innerText = Math.floor(fPerc) + "%";        
+        document.getElementById('l-bar').style.width = lPerc + "%";        
+        document.getElementById('l-label').innerText = Math.floor(lPerc) + "%";        
+
+        // MONETIZATION LOGIC        
+        if (finalFCount >= fTarget && totalLikes >= lTarget) {            
+            // Updated calculation based on higher like count            
+            const calculatedRevenue = (totalLikes / 500) * 0.50;             
+
+            if (calculatedRevenue >= minPayout) {                
+                const status = document.getElementById('monetize-status');                
+                status.className = "status-pill active";                
+                status.innerHTML = '<i class="fa-solid fa-check-circle"></i> Payout Available';                                
+                document.getElementById('num-e').innerText = "$" + calculatedRevenue.toFixed(2);                
+                document.getElementById('revenue-status').innerText = "Estimated Revenue";            
+            } else {                
+                const status = document.getElementById('monetize-status');                
+                status.className = "status-pill pending";                
+                status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Below Minimum Payout';                                
+                document.getElementById('num-e').innerText = "$0.00";                
+                document.getElementById('revenue-status').innerText = `Reach $${minPayout} to view earnings`;            
+            }        
+        }    
+    }    
+
+    syncDashboard();
+</script>
+
+<!-- Code injected by live-server -->
+<script>	
+    // <![CDATA[  <-- For SVG support	
+    if ('WebSocket' in window) {		
+        (function () {			
+            function refreshCSS() {				
+                var sheets = [].slice.call(document.getElementsByTagName("link"));				
+                var head = document.getElementsByTagName("head")[0];				
+                for (var i = 0; i < sheets.length; ++i) {					
+                    var elem = sheets[i];					
+                    var parent = elem.parentElement || head;					
+                    parent.removeChild(elem);					
+                    var rel = elem.rel;					
+                    if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {						
+                        var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');						
+                        elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());					
+                    }					
+                    parent.appendChild(elem);				
+                }			
+            }			
+            var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';			
+            var address = protocol + window.location.host + window.location.pathname + '/ws';			
+            var socket = new WebSocket(address);			
+            socket.onmessage = function (msg) {				
+                if (msg.data == 'reload') window.location.reload();				
+                else if (msg.data == 'refreshcss') refreshCSS();			
+            };			
+            if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {				
+                console.log('Live reload enabled.');				
+                sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);			
+            }		
+        })();	
+    }	
+    else {		
+        console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');	
+    }	
+    // ]]>
+</script>
+</body>
+</html>

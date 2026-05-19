@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Center - Privacy & Terms</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.7;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .legal-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            padding: 50px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        h1 { font-size: 32px; margin-bottom: 10px; font-weight: 700; }
+        .last-updated { color: var(--text-muted); font-size: 14px; margin-bottom: 40px; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 40px;
+        }
+
+        .tab-btn {
+            padding: 12px 0;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .tab-btn.active { color: var(--accent); }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        h2 { font-size: 20px; margin: 35px 0 15px; color: var(--text-main); font-weight: 700; }
+        p { margin-bottom: 20px; color: #334155; }
+        ul { margin-bottom: 20px; padding-left: 20px; }
+        li { margin-bottom: 10px; color: #334155; }
+
+        .highlight-box {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="legal-container">
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+    
+    <h1>Legal Center</h1>
+    <p class="last-updated">Last Updated: May 15, 2026</p>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('privacy')">Privacy Policy</button>
+        <button class="tab-btn" onclick="showTab('terms')">Terms & Conditions</button>
+    </div>
+
+    <!-- PRIVACY POLICY -->
+    <div id="privacy" class="content-section active">
+        <h2>1. Information We Collect</h2>
+        <p>We collect information to provide a better experience for our creators. This includes:</p>
+        <ul>
+            <li><b>Account Data:</b> Name, email address, and profile details stored securely via Supabase.</li>
+            <li><b>Usage Data:</b> Log data, IP addresses, and browser types for security purposes.</li>
+        </ul>
+
+        <h2>2. How We Use Data</h2>
+        <p>Your data is used to manage your account, track your monetization progress, and display your creator profile to others.</p>
+
+        <div class="highlight-box">
+            <strong>Payment Security:</strong> We do not store or process your financial information. All "Buy Me a Coffee" or PayPal transactions happen on their respective platforms.
+        </div>
+
+        <h2>3. Data Storage</h2>
+        <p>We use Supabase for data hosting and authentication. Your data is protected using industry-standard encryption and security protocols.</p>
+
+        <h2>4. Your Rights</h2>
+        <p>You have the right to access, update, or delete your personal information at any time through your account settings.</p>
+    </div>
+
+    <!-- TERMS AND CONDITIONS -->
+    <div id="terms" class="content-section">
+        <h2>1. Acceptance of Terms</h2>
+        <p>By creating an account, you agree to follow our guidelines and legal terms. If you do not agree, please do not use our services.</p>
+
+        <h2>2. Creator Accounts</h2>
+        <p>You are responsible for maintaining the security of your account. You must be at least 18 years old to use this platform.</p>
+
+        <div class="highlight-box">
+            <strong>Monetization Disclaimer:</strong> We provide links to external payment services (e.g., Buy Me a Coffee). We take <b>0% platform fees</b>. However, we are not responsible for any disputes, refunds, or technical issues that occur on third-party payment sites.
+        </div>
+
+       <h2>3. Original Content & Ownership</h2>
+        <p>We value creativity and hard work. All creators must follow these ownership rules:</p>
+        <ul>
+            <li><b>Ownership:</b> You must own or have the legal right to all content you post (text, images, videos, etc.).</li>
+            <li><b>No Copyright Material:</b> You are strictly prohibited from posting content that belongs to others, such as movie clips, music you don't own, or someone else's photography.</li>
+            <li><b>License to Us:</b> You retain full ownership of your work. However, by posting, you grant us a non-exclusive license to display your content on our platform so others can view and support your work.</li>
+        </ul>
+
+        <h2>4. Prohibited Conduct</h2>
+        <p>To maintain a safe and professional environment, the following are strictly prohibited:</p>
+        <ul>
+            <li><b>Copyright Infringement:</b> Posting stolen or unoriginal content.</li>
+            <li><b>Adult Content:</b> Pornography, sexually explicit, or highly suggestive material.</li>
+            <li><b>Politics:</b> Divisive political rhetoric, propaganda, or campaigning.</li>
+            <li><b>Hate Speech:</b> Attacks based on race, religion, gender, or disability.</li>
+            <li><b>Fraud:</b> Scams, impersonation, or deceptive monetization practices.</li>
+        </ul>
+
+        <div class="highlight-box">
+            <strong>Copyright Protection:</strong> If you find that another user has posted <b>your</b> original content without permission, please use the "Report" button on the post immediately. We take intellectual property theft seriously and will remove infringing content and/or ban the offending account.
+        </div>
+
+        <h2>Disclaimer</h2>
+        <p>The information on this website is for general information purposes only. We make no representations or warranties of any kind about the completeness, accuracy, or reliability of the information contained on the website.</p>
+        <p>Any reliance you place on such information is strictly at your own risk.</p>
+
+        <h2>5. Account Termination</h2>
+        <p>We reserve the right to determine what content is inappropriate. We may suspend or terminate accounts that violate these rules or engage in copyright theft at our sole discretion, without prior notice.</p>
+    </div>
+</div>
+
+<script>
+    function showTab(tabId) {
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        // Remove active class from buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        // Show selected section and activate button
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+</script>
+
+</body>
+</html>

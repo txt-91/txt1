@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Following</title>
+    <!-- Fonts updated to match Home Page -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.1);
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 500px; 
+            margin-top: 40px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .back-btn { 
+            color: var(--text-main); 
+            text-decoration: none; 
+            font-size: 20px; 
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--accent);
+        }
+
+        .user-card {
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s;
+        }
+
+        .user-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .user-card a { 
+            color: var(--text-main); 
+            text-decoration: none; 
+            font-weight: 600; 
+            flex-grow: 1; 
+            font-size: 15px;
+        }
+
+        .user-card a:hover {
+            color: var(--accent);
+        }
+
+        /* Avatar styling matched to your Following page logic but with new theme colors */
+        .avatar {
+            width: 42px;
+            height: 42px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 16px;
+        }
+
+        #list {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="#" onclick="history.back()" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Following</h2>
+        </div>
+        <div id="list">Loading...</div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://hitozwkuouewwevatclt.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpdG96d2t1b3Vld3dldmF0Y2x0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxNjA4NjMsImV4cCI6MjA5NDczNjg2M30.nAYOx7sGN_XYnsi5SN3t-XgywwfFhILageRtYFtzWm4";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function load() {
+            const userId = new URLSearchParams(window.location.search).get('id');
+            if (!userId) { 
+                document.getElementById('list').innerText = "User not identified."; 
+                return; 
+            }
+
+            const { data, error } = await supabaseClient
+                .from('followers')
+                .select(`following_id, profiles!following_id (full_name)`)
+                .eq('follower_id', userId);
+                        
+            const listDiv = document.getElementById('list');
+            if (data && data.length > 0) {
+                listDiv.innerHTML = data.map(item => {
+                    const name = item.profiles?.full_name || "User";
+                    const initial = name.charAt(0).toUpperCase();
+                                        
+                    return `
+                        <div class="user-card">
+                            <div class="avatar">${initial}</div>
+                            <a href="profile.html?id=${item.following_id}">${name}</a>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                listDiv.innerHTML = "Not following anyone yet.";
+            }
+        }
+        load();
+    </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Link Settings</title>
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --border-color: #e2e8f0;
+            --radius-lg: 24px;
+            --radius-md: 12px;
+            --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --coffee-color: #ffb366;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container { width: 100%; max-width: 500px; }
+
+        .back-link {
+            display: inline-block;
+            color: var(--accent);
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .coffee-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .icon-box {
+            width: 80px; height: 80px;
+            background: #fff7ed;
+            color: var(--coffee-color);
+            font-size: 35px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 1px solid #ffedd5;
+        }
+
+        h2 { margin: 10px 0; font-weight: 700; }
+        p { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
+
+        .input-group { text-align: left; margin-bottom: 25px; }
+        label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; }
+
+        input {
+            width: 100%;
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--accent); background: #fff; }
+
+        .btn-save {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        /* Preview Button Logic */
+        .preview-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .preview-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--coffee-color);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 179, 102, 0.3);
+        }
+
+        /* Disabled state for preview */
+        .preview-btn.disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+            pointer-events: none; /* Prevents clicking */
+        }
+
+        .status-msg { margin-top: 15px; font-size: 13px; display: none; font-weight: 500; }
+        .status-msg.success { color: var(--success); display: block; }
+        .status-msg.error { color: var(--danger); display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="profile.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>
+    
+    <div class="coffee-card">
+        <div class="icon-box"><i class="fa-solid fa-mug-hot"></i></div>
+        <h2>Support Link</h2>
+        <p>Enter your support link. The preview will activate once a valid URL is entered.</p>
+
+        <div class="input-group">
+            <label>Support Link (URL)</label>
+            <input type="url" id="coffee-url" placeholder="https://www.buymeacoffee.com/name" oninput="updatePreview()">
+        </div>
+
+        <button class="btn-save" onclick="saveLink()">Save Link</button>
+        <div id="status" class="status-msg"></div>
+
+        <div class="preview-section">
+            <label style="text-align: center; display: block; margin-bottom: 15px;">Live Preview</label>
+            <a href="#" id="preview-link" target="_blank" class="preview-btn disabled">
+                <i class="fa-solid fa-mug-hot"></i> Buy me a coffee
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://hitozwkuouewwevatclt.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpdG96d2t1b3Vld3dldmF0Y2x0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxNjA4NjMsImV4cCI6MjA5NDczNjg2M30.nAYOx7sGN_XYnsi5SN3t-XgywwfFhILageRtYFtzWm4";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+
+    async function init() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) { window.location.href = 'index.html'; return; }
+        currentUser = user;
+        
+        const { data } = await supabaseClient
+            .from('profiles')
+            .select('coffee_link')
+            .eq('id', currentUser.id)
+            .single();
+        
+        if (data && data.coffee_link) {
+            document.getElementById('coffee-url').value = data.coffee_link;
+            updatePreview();
+        }
+    }
+
+    // This handles the real-time enabling/disabling of the preview button
+    function updatePreview() {
+        const url = document.getElementById('coffee-url').value.trim();
+        const previewBtn = document.getElementById('preview-link');
+        
+        // Check if link starts with http or https
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+            previewBtn.href = url;
+            previewBtn.classList.remove('disabled');
+        } else {
+            previewBtn.href = "#";
+            previewBtn.classList.add('disabled');
+        }
+    }
+
+    async function saveLink() {
+        const url = document.getElementById('coffee-url').value.trim();
+        const status = document.getElementById('status');
+
+        status.className = "status-msg";
+        
+        if (!url || !url.startsWith('http')) {
+            status.innerText = "Please enter a valid link starting with http://";
+            status.classList.add('error');
+            return;
+        }
+
+        const { error } = await supabaseClient
+            .from('profiles')
+            .update({ coffee_link: url })
+            .eq('id', currentUser.id);
+
+        if (!error) {
+            status.innerText = "Changes saved successfully!";
+            status.classList.add('success');
+            updatePreview(); // Ensure button is active after successful save
+            setTimeout(() => status.classList.remove('success'), 3000);
+        } else {
+            status.innerText = "Error saving to database.";
+            status.classList.add('error');
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>

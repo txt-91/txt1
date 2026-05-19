@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notifications</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.1);
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+             width: 100%;
+             max-width: 600px;
+             padding: 100px 20px 40px;
+             box-sizing: border-box;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            position: fixed;
+            top: 0; 
+            left: 0; 
+            right: 0;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 24px;
+            z-index: 1000;
+            gap: 10px;
+            box-sizing: border-box;
+        }
+
+        .nav-btn, .dropbtn {
+            background: transparent;
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-btn:hover, .dropbtn:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* Dropdown Menu */
+        .dropdown { 
+            position: relative; 
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 180px;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-content a {
+            color: var(--text-main);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover { 
+            background: var(--bg-body); 
+        }
+
+        .show { 
+            display: block; 
+        }
+
+        /* Page Heading */
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Notifications Container Card */
+        .notif-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        /* Notification Elements */
+        .notif-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.6;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-status {
+            font-weight: 700;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        .notif-post-preview {
+            background: #f8fafc;
+            border-left: 3px solid #cbd5e1;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .notif-desc {
+            color: #475569;
+            font-size: 13.5px;
+        }
+
+        .notif-action {
+            font-weight: 500;
+            color: #6366f1;
+            margin-top: 4px;
+            font-size: 13px;
+        }
+
+        /* Critical Warning Style (10+ Reports) */
+        .notif-item.warning {
+            background-color: #fef2f2;
+        }
+        .notif-item.warning .notif-status {
+            color: #b91c1c;
+        }
+        .notif-item.warning .notif-post-preview {
+            border-left-color: #fca5a5;
+            background: #fff5f5;
+        }
+        .notif-item.warning .notif-action {
+            color: #b91c1c;
+            font-weight: 600;
+        }
+
+        .notif-empty {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Responsive Configuration */
+        @media (max-width: 500px) {
+            .top-nav {
+                padding: 0 12px;
+                justify-content: space-between;
+            }
+            .nav-btn, .dropbtn {
+                padding: 6px 10px;
+                font-size: 13px;
+                gap: 4px;
+            }
+            .container {
+                padding: 84px 12px 24px;
+            }
+            .page-title {
+                font-size: 18px;
+                margin-bottom: 16px;
+            }
+            .notif-item {
+                padding: 16px;
+                gap: 6px;
+            }
+            .notif-status {
+                font-size: 14px;
+            }
+            .notif-post-preview {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            .notif-desc {
+                font-size: 12.5px;
+            }
+            .notif-action {
+                font-size: 12px;
+            }
+            .dropdown-content {
+                right: -4px;
+                min-width: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <a href="index.html" class="nav-btn"><i class="fa-solid fa-earth-americas"></i> Home</a>
+    <a href="profile.html" class="nav-btn"><i class="fa-solid fa-user"></i> Profile</a>
+
+    <div class="dropdown">
+        <button class="dropbtn" id="nav-user-name" onclick="toggleDropdown()">
+            Loading... <i class="fa-solid fa-caret-down"></i>
+        </button>
+        <div class="dropdown-content" id="myDropdown">
+            <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="settings.html"><i class="fa-solid fa-user-gear"></i> Settings</a>
+            <a href="coffee.html"><i class="fa-solid fa-mug-hot"></i> Buy Me Coffee</a>
+            <a href="legal.html"><i class="fa-solid fa-scale-balanced"></i> Legal Center</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> About Us</a>
+            <a href="contact.html"><i class="fa-solid fa-envelope"></i> Contact Us</a> 
+            <a href="#" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <h2 class="page-title"><i class="fa-solid fa-bell" style="color: var(--accent);"></i> Notifications</h2>
+    
+    <div class="notif-card" id="notif-list">
+        <div class="notif-empty">Loading notifications...</div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://hitozwkuouewwevatclt.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpdG96d2t1b3Vld3dldmF0Y2x0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxNjA4NjMsImV4cCI6MjA5NDczNjg2M30.nAYOx7sGN_XYnsi5SN3t-XgywwfFhILageRtYFtzWm4";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+
+    function toggleDropdown() { 
+        document.getElementById("myDropdown").classList.toggle("show"); 
+    }
+    
+    window.onclick = function(e) { 
+        if (!e.target.closest('.dropdown')) { 
+            const dropdown = document.getElementById("myDropdown"); 
+            if (dropdown) dropdown.classList.remove('show'); 
+        } 
+    }
+
+    async function init() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) { window.location.href = 'index.html'; return; }
+        currentUser = user;
+
+        await fetchNavbarData(); 
+        fetchReportNotifications();
+    }
+
+    async function fetchNavbarData() {
+        let { data } = await supabaseClient.from('profiles').select('full_name').eq('id', currentUser.id).single();
+        if (data) {
+            document.getElementById('nav-user-name').innerHTML = `${data.full_name} <i class="fa-solid fa-caret-down"></i>`;
+        }
+    }
+
+    async function fetchReportNotifications() {
+        const { data: posts } = await supabaseClient
+            .from('posts')
+            .select(`id, content, reports(id)`)
+            .eq('user_id', currentUser.id);
+
+        const notifList = document.getElementById('notif-list');
+        
+        if (!posts) {
+            notifList.innerHTML = '<div class="notif-empty">Error loading notifications.</div>';
+            return;
+        }
+
+        const reportedPosts = posts.filter(post => post.reports && post.reports.length > 0);
+        
+        if (reportedPosts.length === 0) {
+            notifList.innerHTML = '<div class="notif-empty">No notifications</div>';
+            return;
+        }
+
+        notifList.innerHTML = "";
+
+        reportedPosts.forEach(post => {
+            const reportCount = post.reports.length;
+            const notifItem = document.createElement('div');
+            
+            let cleanContent = post.content;
+            if (cleanContent.startsWith('⚠️ Post Reported: Your post "')) {
+                cleanContent = cleanContent.replace('⚠️ Post Reported: Your post "', '').replace(/" has received.*/g, '');
+            }
+
+            const postTitle = cleanContent.length > 45 ? cleanContent.substring(0, 45) + "..." : cleanContent;
+
+            if (reportCount >= 10) {
+                notifItem.className = 'notif-item warning';
+                notifItem.innerHTML = `
+                    <div class="notif-status"><i class="fa-solid fa-triangle-exclamation"></i> Critical Warning</div>
+                    <div class="notif-post-preview">Your post: "${postTitle}"</div>
+                    <div class="notif-desc">This post has received <b>${reportCount}</b> reports and is now hidden from public view.</div>
+                    <div class="notif-action">⚠️ Will be permanently deleted within a week. Please send an appeal via email immediately.</div>
+                `;
+            } else {
+                notifItem.className = 'notif-item';
+                notifItem.innerHTML = `
+                    <div class="notif-status"><i class="fa-solid fa-circle-exclamation"></i> Post Reported</div>
+                    <div class="notif-post-preview">Your post: "${postTitle}"</div>
+                    <div class="notif-desc">Your post has received <b>${reportCount}</b> report(s) from community members.</div>
+                    <div class="notif-action">💡 Please ensure it follows our community guidelines.</div>
+                `;
+            }
+            notifList.appendChild(notifItem);
+        });
+    }
+
+    async function handleLogout() { 
+        await supabaseClient.auth.signOut(); 
+        window.location.href = 'index.html'; 
+    }
+    
+    init();
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>සුරැකි පෝස්ට් - Saved Posts</title>
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --bg-black: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --pastel-purple: #c7d2fe;
+            --pastel-blue: #bae6fd;
+            --text-white: #f8fafc;
+            --accent: #818cf8;
+            --star-gold: #fbbf24;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-black);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(129, 140, 248, 0.15) 0, transparent 50%), 
+                radial-gradient(at 100% 100%, rgba(199, 210, 254, 0.1) 0, transparent 50%);
+            color: var(--text-white);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header-area {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background: var(--card-bg);
+            color: var(--pastel-purple);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--pastel-purple);
+        }
+
+        .post-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-header { 
+            display: flex; 
+            justify-content: space-between; 
+            color: #64748b; 
+            font-size: 12px; 
+            margin-bottom: 10px;
+        }
+
+        .post-content { 
+            line-height: 1.6; 
+            margin-bottom: 15px;
+        }
+
+        .unsave-btn {
+            background: transparent;
+            border: none;
+            color: var(--star-gold);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0;
+            transition: 0.3s;
+        }
+
+        .unsave-btn:hover {
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+
+        .empty-state {
+            text-align: center;
+            margin-top: 100px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            display: block;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-area">
+    <a href="profile.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> ආපසු</a>
+    <div class="page-title">සුරැකි පෝස්ට්</div>
+</div>
+
+<div class="container" id="saved-feed">
+    <div class="empty-state" id="status-msg">පූරණය වෙමින් පවතියයි...</div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://hitozwkuouewwevatclt.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpdG96d2t1b3Vld3dldmF0Y2x0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxNjA4NjMsImV4cCI6MjA5NDczNjg2M30.nAYOx7sGN_XYnsi5SN3t-XgywwfFhILageRtYFtzWm4";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+
+    async function init() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) { 
+            window.location.href = 'index.html'; 
+            return; 
+        }
+        currentUser = user;
+        fetchSavedPosts();
+    }
+
+    async function fetchSavedPosts() {
+        const savedFeed = document.getElementById('saved-feed');
+        
+        // පෝස්ට් වගුව සහ සුරැකි වගුව Join කර දත්ත ලබා ගැනීම
+        const { data, error } = await supabaseClient
+            .from('saved_posts')
+            .select(`
+                post_id,
+                posts (
+                    id,
+                    content,
+                    created_at
+                )
+            `)
+            .eq('user_id', currentUser.id);
+
+        if (error) {
+            console.error("Fetch error:", error);
+            savedFeed.innerHTML = `<div class="empty-state">දෝෂයක් සිදු විය: ${error.message}</div>`;
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            savedFeed.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-regular fa-star"></i>
+                    තවමත් කිසිදු පෝස්ට් එකක් සුරැකී නැත.
+                </div>`;
+            return;
+        }
+
+        savedFeed.innerHTML = "";
+        data.forEach(item => {
+            if (item.posts) {
+                const post = item.posts;
+                const date = new Date(post.created_at).toLocaleDateString();
+
+                savedFeed.innerHTML += `
+                    <div class="post-card" id="card-${post.id}">
+                        <div class="post-header">
+                            <span><i class="fa-regular fa-clock"></i> ${date}</span>
+                        </div>
+                        <div class="post-content">${post.content}</div>
+                        <div class="post-actions">
+                            <button class="unsave-btn" onclick="unsavePost('${post.id}')">
+                                <i class="fa-solid fa-star"></i> 
+                                <span style="font-size: 14px; color: #94a3b8;">සුරැකීමෙන් ඉවත් කරන්න</span>
+                            </button>
+                        </div>
+                    </div>`;
+            }
+        });
+    }
+
+    async function unsavePost(postId) {
+        if (confirm("මෙම පෝස්ට් එක සුරැකි ලැයිස්තුවෙන් ඉවත් කිරීමට අවශ්‍යද?")) {
+            const { error } = await supabaseClient
+                .from('saved_posts')
+                .delete()
+                .eq('post_id', postId)
+                .eq('user_id', currentUser.id);
+
+            if (!error) {
+                const element = document.getElementById(`card-${postId}`);
+                element.style.opacity = '0';
+                element.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    element.remove();
+                    if (document.querySelectorAll('.post-card').length === 0) {
+                        fetchSavedPosts(); // සියල්ල ඉවත් වූ පසු empty state එක පෙන්වීමට
+                    }
+                }, 300);
+            } else {
+                alert("ඉවත් කිරීමට නොහැකි විය: " + error.message);
+            }
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>

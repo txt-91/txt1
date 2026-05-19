@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Feed</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.1);
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 960px; 
+            padding: 100px 20px 40px; 
+            display: flex; 
+            gap: 32px; 
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            flex: 1;
+            max-width: 640px;
+            width: 100%;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 24px;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* Search Bar */
+        .search-wrapper {
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 16px 14px 48px;
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        /* Create Post */
+        .create-post {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        textarea {
+            width: 100%;
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            color: var(--text-main);
+            resize: none;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            background: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .btn-post {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn-post:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Post Cards */
+        .post-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+            box-shadow: var(--shadow-sm);
+            animation: slideUp 0.4s ease-out;
+            box-sizing: border-box;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-user-name {
+            color: var(--text-main);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .post-user-name:hover {
+            color: var(--accent);
+        }
+
+        .post-header {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .post-content {
+            margin: 16px 0;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #334155;
+            white-space: pre-wrap;
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            word-wrap: break-word;
+        }
+
+        .content-collapsed {
+            display: -webkit-box;
+            -webkit-line-clamp: 6;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .see-more-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+            align-items: center;
+        }
+
+        .action-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+            border: none;
+            background: none;
+            display: flex;
+            align-items: center;
+            padding: 0;
+        }
+
+        .like-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+        }
+
+        .like-btn { 
+            color: var(--text-muted); 
+            transition: transform 0.2s; 
+        }
+
+        .like-btn.liked { 
+            color: #ef4444; 
+        }
+
+        .coffee-btn { 
+            color: #f59e0b; 
+        }
+
+        .coffee-btn:hover { 
+            color: #d97706; 
+            transform: scale(1.1); 
+        }
+
+        .report-btn { 
+            color: #e29595; 
+        }
+
+        .report-btn:hover { 
+            color: #ef4444; 
+        }
+
+        /* Enhanced Guest Notice */
+        .guest-notice {
+            background: linear-gradient(135deg, #2b90e2 0%, #1a3cfa 100%);
+            padding: 30px 24px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            margin-bottom: 32px;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .guest-notice::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .guest-notice h3 { 
+            margin: 0 0 8px; 
+            font-size: 20px; 
+            font-weight: 700; 
+        }
+
+        .guest-notice p { 
+            margin: 0 0 20px; 
+            font-size: 15px; 
+            opacity: 0.9; 
+        }
+
+        .guest-btn {
+            background: rgb(141, 198, 224);
+            color: var(--accent);
+            padding: 12px 32px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            display: inline-block;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .guest-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            background: #f8fafc;
+        }
+
+        /* --- Sponsor/Advertisement Styles --- */
+        .sidebar-ads {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .ad-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .ad-badge {
+            display: inline-block;
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .ad-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 4px 0;
+        }
+
+        .ad-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .ad-link {
+            font-size: 13px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .ad-link:hover {
+            text-decoration: underline;
+        }
+
+        .ad-feed-card {
+            background: linear-gradient(to right, #fafafa, #f1f5f9);
+        }
+
+        /* --- Global Responsive Rules & Micro-Fixes --- */
+        @media (max-width: 900px) {
+            .sidebar-ads { 
+                display: none; 
+            }
+            .container { 
+                max-width: 640px; 
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 84px 12px 24px;
+                gap: 0;
+            }
+            .top-nav {
+                padding: 0 12px;
+                height: 56px;
+            }
+            .nav-btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+            .search-wrapper {
+                margin-bottom: 20px;
+            }
+            .search-bar {
+                padding: 12px 16px 12px 40px;
+                font-size: 14px;
+            }
+            .search-icon {
+                left: 14px;
+                font-size: 14px;
+            }
+            .create-post {
+                padding: 16px;
+                margin-bottom: 20px;
+                border-radius: var(--radius-md);
+            }
+            textarea {
+                padding: 12px;
+                font-size: 15px;
+                margin-bottom: 10px;
+            }
+            .btn-post {
+                padding: 8px 20px;
+                font-size: 14px;
+                width: 100%;
+            }
+            .guest-notice {
+                padding: 24px 16px;
+                margin-bottom: 20px;
+                border-radius: var(--radius-md);
+            }
+            .guest-notice h3 {
+                font-size: 18px;
+            }
+            .guest-notice p {
+                font-size: 14px;
+                margin-bottom: 16px;
+            }
+            .guest-btn {
+                padding: 10px 24px;
+                font-size: 14px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .post-card {
+                padding: 16px;
+                margin-bottom: 16px;
+                border-radius: var(--radius-md);
+            }
+            .post-content {
+                font-size: 15px;
+                margin: 12px 0;
+            }
+            .post-actions {
+                gap: 20px;
+                justify-content: flex-start;
+            }
+            .action-btn {
+                font-size: 18px; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav" id="auth-nav"></div>
+
+<div class="container">    
+    <div class="main-content">        
+        <div class="search-wrapper">            
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>            
+            <input type="text" id="search-input" class="search-bar" placeholder="Search posts or users..." oninput="handleSearch()">        
+        </div>
+
+        <div id="post-box" class="create-post" style="display: none;">            
+            <textarea id="post-text" rows="3" placeholder="Share your thoughts, or knowledge and grow your audience..."></textarea>            
+            <div style="text-align: right;">                
+                <button class="btn-post" onclick="createPost()">Post & Share</button>            
+            </div>        
+        </div>
+
+        <div id="guest-box" class="guest-notice" style="display: none;">            
+            <h3>Join our community! </h3>            
+            <p>Share your thoughts, showcase your content, and start earning support from your fans.</p>            
+            <a href="login.html" class="guest-btn">Login to Post & Like</a>        
+        </div>
+
+        <div id="global-feed"></div>    
+    </div>
+
+    <div class="sidebar-ads">        
+        <div class="ad-card">            
+            <span class="ad-badge">Sponsored</span>            
+            <div class="ad-title">Upgrade Your Workspace</div>            
+            <div class="ad-desc">Get 20% off premium mechanical keyboards. Tailored for developers and writers.</div>            
+            <a href="https://example.com/ad1" target="_blank" class="ad-link">Shop Collection <i class="fa-solid fa-arrow-up-right-from-square"></i></a>        
+        </div>        
+        <div class="ad-card">            
+            <span class="ad-badge">Sponsored</span>            
+            <div class="ad-title">Deploy Instantly</div>            
+            <div class="ad-desc">The cloud platform built for blazing fast deployment. Start for free today.</div>            
+            <a href="https://example.com/ad2" target="_blank" class="ad-link">Learn More <i class="fa-solid fa-arrow-up-right-from-square"></i></a>        
+        </div>    
+    </div>
+</div>
+
+<script>    
+    const SUPABASE_URL = "https://pmwiqfloshdpaukfriko.supabase.co";    
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtd2lxZmxvc2hkcGF1a2ZyaWtvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2OTcwODcsImV4cCI6MjA5NDI3MzA4N30.fyUIVBkpIsQ6pmAtEjvyn9xaNnM_n7D_4DhQtU3V_DU";    
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;    
+    let allPosts = [];    
+    let filteredPosts = [];    
+    let displayedCount = 0;    
+    let isSearching = false;    
+    const postsPerPage = 10;
+
+    async function init() {        
+        const { data: { user } } = await supabaseClient.auth.getUser();        
+        currentUser = user;        
+        updateUI();        
+        fetchGlobalPosts();        
+        setupInfiniteScroll();    
+    }
+
+    function updateUI() {        
+        const nav = document.getElementById('auth-nav');        
+        if (currentUser) {            
+            document.getElementById('post-box').style.display = 'block';            
+            document.getElementById('guest-box').style.display = 'none';            
+            nav.innerHTML = `                
+                <a href="profile.html" class="nav-btn"><i class="fa-solid fa-circle-user"></i> Profile</a>                
+                <a href="#" class="nav-btn" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>            
+            `;        
+        } else {            
+            document.getElementById('post-box').style.display = 'none';            
+            document.getElementById('guest-box').style.display = 'block';            
+            nav.innerHTML = `                
+                <a href="login.html" class="nav-btn">Login / Signup</a>            
+            `;        
+        }    
+    }
+
+    function timeAgo(date) {        
+        const seconds = Math.floor((new Date() - new Date(date)) / 1000);        
+        let interval = Math.floor(seconds / 31536000);        
+        if (interval >= 1) return interval + "y ago";        
+        interval = Math.floor(seconds / 2592000);        
+        if (interval >= 1) return interval + "mo ago";        
+        interval = Math.floor(seconds / 86400);        
+        if (interval >= 1) return interval + "d ago";        
+        interval = Math.floor(seconds / 3600);        
+        if (interval >= 1) return interval + "hr ago";        
+        interval = Math.floor(seconds / 60);        
+        if (interval >= 1) return interval + "min ago";        
+        return Math.floor(seconds) + "s ago";    
+    }
+
+    async function fetchGlobalPosts() {        
+        // Notice the explicit fallback condition: if reports is null due to RLS, it handles it safely
+        const { data: latestPosts, error: error1 } = await supabaseClient            
+            .from('posts')            
+            .select(`*, likes(user_id), reports(id), profiles:user_id (full_name, coffee_link)`)            
+            .order('created_at', { ascending: false })            
+            .limit(15);
+
+        const { data: oldPool, error: error2 } = await supabaseClient            
+            .from('posts')            
+            .select(`*, likes(user_id), reports(id), profiles:user_id (full_name, coffee_link)`)            
+            .order('created_at', { ascending: true })            
+            .limit(40);
+
+        if (error1 || error2) {            
+            console.error("Error retrieving database feeds:", error1 || error2);            
+            return;         
+        }
+
+        // Clean arrays right at the parsing layer. If reports array is null/undefined (logged out),
+        // we assume it is safe, but we will protect it in the rendering process below.
+        const filteredLatest = (latestPosts || []).filter(p => !p.reports || p.reports.length < 10);        
+        const filteredOld = (oldPool || []).filter(p => !p.reports || p.reports.length < 10);
+
+        const latestIds = new Set(filteredLatest.map(p => p.id));        
+        const uniqueOldPosts = filteredOld.filter(p => !latestIds.has(p.id));        
+        const shuffledOld = uniqueOldPosts.sort(() => Math.random() - 0.5);
+
+        allPosts = [...filteredLatest, ...shuffledOld];        
+        filteredPosts = [...allPosts];            
+        
+        displayedCount = 0;        
+        document.getElementById('global-feed').innerHTML = "";                
+        loadMorePosts();    
+    }
+
+    function toggleContent(postId) {        
+        const cardEl = document.getElementById(`post-${postId}`);        
+        if(!cardEl) return;        
+        const contentDiv = cardEl.querySelector(`.post-content`);        
+        const btn = cardEl.querySelector(`.see-more-btn`);                
+        
+        if (contentDiv.classList.contains('content-collapsed')) {            
+            contentDiv.classList.remove('content-collapsed');            
+            btn.innerText = "Show less";        
+        } else {            
+            contentDiv.classList.add('content-collapsed');            
+            btn.innerText = "See more";        
+        }    
+    }
+
+    function loadMorePosts() {        
+        const feedContainer = document.getElementById('global-feed');        
+        let sourcePool = isSearching ? filteredPosts : allPosts;
+
+        // Double-check block protection filter
+        sourcePool = sourcePool.filter(p => !p.reports || p.reports.length < 10);
+
+        if (sourcePool.length === 0 && displayedCount === 0) {            
+            feedContainer.innerHTML = `<div style="text-align:center; color:#64748b; margin-top:20px; font-size:14px;">No results found.</div>`;            
+            return;        
+        }
+
+        let renderedThisBatch = 0;
+        while (renderedThisBatch < postsPerPage) {            
+            let post;            
+            if (displayedCount >= sourcePool.length) {                
+                if (sourcePool.length === 0) break;                
+                post = sourcePool[Math.floor(Math.random() * sourcePool.length)];            
+            } else {                
+                post = sourcePool[displayedCount];            
+            }                    
+            
+            if (!post) {
+                displayedCount++;
+                break;
+            }
+
+            // CRITICAL SYSTEM ENFORCEMENT: 
+            // If post has reports array >= 10, skip it entirely.
+            if (post.reports && post.reports.length >= 10) {
+                displayedCount++;
+                continue; 
+            }
+
+            const isLiked = currentUser ? post.likes.some(l => l.user_id === currentUser.id) : false;            
+            const coffeeLink = post.profiles?.coffee_link || "coffee.html";            
+            const authorName = post.profiles?.full_name || "Unknown User";            
+            const timeDisplay = timeAgo(post.created_at);
+
+            const uniqueInstanceId = post.id + "-" + displayedCount;            
+            const card = document.createElement('div');            
+            card.className = 'post-card';            
+            card.id = `post-${uniqueInstanceId}`;            
+            card.innerHTML = `                
+                <a href="profile.html?id=${post.user_id}" class="post-user-name">${authorName}</a>                
+                <div class="post-header">                    
+                    <span><i class="fa-regular fa-clock"></i> ${timeDisplay}</span>                
+                </div>                
+                <div class="post-content content-collapsed"></div>                
+                <button class="see-more-btn" onclick="toggleContent('${uniqueInstanceId}')">See more</button>                
+                <div class="post-actions">                    
+                    <div class="like-container">                        
+                        <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}', '${uniqueInstanceId}')">                            
+                            <i class="fa-${isLiked ? 'solid' : 'regular'} fa-heart"></i>                        
+                        </button>                        
+                        <span class="like-count" style="font-size:13px; font-weight:600; color:var(--text-muted);">${post.likes.length}</span>                    
+                    </div>                    
+                    <a href="${coffeeLink}" target="_blank" class="action-btn coffee-btn" title="Buy me a coffee">                        
+                        <i class="fa-solid fa-mug-hot"></i>                    
+                    </a>                    
+                    <button class="action-btn report-btn" onclick="reportPost('${post.id}')" title="Report Post">                        
+                        <i class="fa-solid fa-flag"></i>                    
+                    </button>                
+                </div>            
+            `;                    
+            
+            const contentDiv = card.querySelector('.post-content');            
+            contentDiv.textContent = post.content;                        
+            feedContainer.appendChild(card);
+
+            const seeMoreBtn = card.querySelector('.see-more-btn');            
+            if (contentDiv.scrollHeight > 160) {                
+                seeMoreBtn.style.display = 'block';            
+            } else {                
+                contentDiv.classList.remove('content-collapsed');            
+            }
+
+            if (displayedCount === 1) {                
+                const adFeedCard1 = document.createElement('div');                
+                adFeedCard1.className = 'post-card ad-feed-card';                
+                adFeedCard1.innerHTML = `                    
+                    <span class="ad-badge">Sponsored</span>                    
+                    <div class="ad-title" style="font-size:16px; margin-top:8px;">Upgrade Your Workspace</div>                    
+                    <p style="font-size:14px; color:var(--text-muted); margin:8px 0 16px;">Get 20% off premium mechanical keyboards. Tailored for developers and writers.</p>                    
+                    <a href="https://example.com/ad1" target="_blank" class="ad-link">Shop Collection <i class="fa-solid fa-arrow-right"></i></a>                
+                `;                
+                feedContainer.appendChild(adFeedCard1);            
+            }
+
+            if (displayedCount === 4) {                
+                const adFeedCard2 = document.createElement('div');                
+                adFeedCard2.className = 'post-card ad-feed-card';                
+                adFeedCard2.innerHTML = `                    
+                    <span class="ad-badge">Sponsored</span>                    
+                    <div class="ad-title" style="font-size:16px; margin-top:8px;">Deploy Instantly with CloudFlex</div>                    
+                    <p style="font-size:14px; color:var(--text-muted); margin:8px 0 16px;">The cloud platform built for blazing fast deployment. Start optimizing your database workflows for free today.</p>                    
+                    <a href="https://example.com/ad2" target="_blank" class="ad-link">Learn More <i class="fa-solid fa-arrow-right"></i></a>                
+                `;                
+                feedContainer.appendChild(adFeedCard2);            
+            }                        
+            displayedCount++;        
+            renderedThisBatch++;
+        }    
+    }
+
+    function setupInfiniteScroll() {        
+        window.onscroll = function() {            
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 700) {                
+                loadMorePosts();            
+            }        
+        };    
+    }
+
+    function handleSearch() {        
+        const query = document.getElementById('search-input').value.toLowerCase();        
+        if(query.trim() === "") {            
+            isSearching = false;            
+            filteredPosts = [...allPosts];        
+        } else {            
+            isSearching = true;            
+            filteredPosts = allPosts.filter(post => {                
+                const contentMatch = post.content.toLowerCase().includes(query);                
+                const nameMatch = (post.profiles?.full_name || "").toLowerCase().includes(query);                
+                return contentMatch || nameMatch;            
+            });        
+        }        
+        displayedCount = 0;        
+        document.getElementById('global-feed').innerHTML = "";        
+        loadMorePosts();    
+    }
+
+    async function createPost() {        
+        const content = document.getElementById('post-text').value.trim();        
+        if (!content || !currentUser) return;
+
+        const { error } = await supabaseClient.from('posts').insert([{                     
+            user_id: currentUser.id,                     
+            content: content        
+        }]);
+
+        if (!error) {            
+            document.getElementById('post-text').value = "";            
+            fetchGlobalPosts();        
+        }    
+    }
+
+    async function toggleLike(postId, uniqueId) {        
+        if (!currentUser) {            
+            alert("Please login to like posts.");            
+            return;        
+        }
+
+        const postIndex = allPosts.findIndex(p => p.id === postId);        
+        if (postIndex === -1) return;
+
+        const post = allPosts[postIndex];        
+        const userLikeIndex = post.likes.findIndex(l => l.user_id === currentUser.id);        
+        const isCurrentlyLiked = userLikeIndex !== -1;
+
+        if (isCurrentlyLiked) {            
+            post.likes.splice(userLikeIndex, 1);        
+        } else {            
+            post.likes.push({ user_id: currentUser.id });        
+        }
+
+        const matchedCards = document.querySelectorAll(`[id^="post-${postId}"]`);        
+        matchedCards.forEach(cardEl => {            
+            const likeBtn = cardEl.querySelector('.like-btn');            
+            const likeIcon = likeBtn.querySelector('i');            
+            const likeCountSpan = cardEl.querySelector('.like-count');            
+            likeCountSpan.innerText = post.likes.length;            
+            if (isCurrentlyLiked) {                
+                likeBtn.classList.remove('liked');                
+                likeIcon.classList.replace('fa-solid', 'fa-regular');            
+            } else {                
+                likeBtn.classList.add('liked');                
+                likeIcon.classList.replace('fa-regular', 'fa-solid');                
+                likeBtn.style.transform = "scale(1.3)";                
+                setTimeout(() => likeBtn.style.transform = "scale(1)", 200);            
+            }        
+        });
+
+        if (isCurrentlyLiked) {            
+            await supabaseClient.from('likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);        
+        } else {            
+            await supabaseClient.from('likes').insert([{ post_id: postId, user_id: currentUser.id }]);        
+        }    
+    }
+
+    async function reportPost(postId) {        
+        if (!currentUser) {            
+            alert("Please login to report posts.");            
+            return;        
+        }        
+        const reason = prompt("Why are you reporting this post?");        
+        if (reason && reason.trim() !== "") {            
+            const { error } = await supabaseClient                
+                .from('reports')                
+                .insert([{ post_id: postId, reporter_id: currentUser.id, reason: reason }]);                                            
+            
+            if (error) {                
+                alert("Error submitting report.");            
+            } else {                
+                alert("Post Reported.");                                                
+                
+                const trackReportUpdate = (list) => {
+                    const idx = list.findIndex(p => p.id === postId);
+                    if (idx !== -1) {
+                        if (!list[idx].reports) list[idx].reports = [];
+                        list[idx].reports.push({ id: Date.now() });
+                    }
+                };
+
+                trackReportUpdate(allPosts);
+                trackReportUpdate(filteredPosts);
+
+                const updatedPost = allPosts.find(p => p.id === postId);
+                if (updatedPost && updatedPost.reports.length >= 10) {                        
+                    const elementsToRemove = document.querySelectorAll(`[id^="post-${postId}"]`);
+                    elementsToRemove.forEach(el => el.remove());
+                    
+                    allPosts = allPosts.filter(p => p.id !== postId);
+                    filteredPosts = filteredPosts.filter(p => p.id !== postId);
+                }            
+            }        
+        }    
+    }
+
+    async function logout() {        
+        await supabaseClient.auth.signOut();        
+        location.reload();    
+    }
+
+    init();
+</script>

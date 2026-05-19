@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings</title>
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Minimalist white design theme with soft pastel and indigo accents */
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --border-color: #e2e8f0;
+            --radius-lg: 24px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            --danger: #f43f5e;
+            --pastel-pink: #ec4899;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 600px; margin: 0 auto; padding: 40px 0; }
+        .header { margin-bottom: 40px; }
+        .header h1 { font-size: 2rem; font-weight: 700; margin-top: 10px; color: var(--text-main); }
+        .header a { 
+            color: var(--accent); 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            font-weight: 500;
+            transition: 0.3s; 
+        }
+        .header a:hover { opacity: 0.7; color: var(--pastel-pink); }
+        
+        /* SETTINGS SECTION */
+        .settings-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+        }
+        .section-title {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        .form-group { margin-bottom: 20px; }
+        label { 
+            display: block; 
+            font-size: 0.75rem; 
+            color: var(--text-muted); 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+            margin-bottom: 8px; 
+            font-weight: 600;
+        }
+        .info-box {
+            background: #f1f5f9;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            word-break: break-all;
+        }
+        .btn-action {
+            background: var(--accent);
+            border: 1px solid var(--accent);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+        .btn-action:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2); }
+        .danger-zone { border-color: rgba(244, 63, 94, 0.2); }
+        .btn-danger {
+            background: none;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+        .btn-danger:hover { background: var(--danger); color: #fff; box-shadow: 0 4px 12px rgba(244, 63, 94, 0.2); }
+        .confirm-input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--danger);
+            border-radius: var(--radius-md);
+            display: none;
+        }
+
+        /* Correct Responsive Design Enhancements for Smaller Devices */
+        @media (max-width: 600px) {
+            body { padding: 16px 12px; }
+            .container { padding: 20px 0; }
+            .header { margin-bottom: 28px; }
+            .header h1 { font-size: 1.6rem; margin-top: 6px; }
+            .settings-section { 
+                padding: 20px 16px; 
+                border-radius: var(--radius-md); 
+                margin-bottom: 16px;
+            }
+            .section-title { font-size: 1rem; margin-bottom: 16px; }
+            .form-group { margin-bottom: 16px; }
+            .info-box { padding: 12px 14px; font-size: 0.9rem; }
+            .btn-action, .btn-danger { width: 100%; text-align: center; display: block; box-sizing: border-box; }
+            #delete-confirm-area button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <a href="profile.html"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>
+            <h1>Account Settings</h1>
+        </header>
+
+        <!-- 1. PERSONAL INFO -->
+        <div class="settings-section">
+            <h2 class="section-title">Personal Information</h2>
+            <div class="form-group">
+                <label>Full Name</label>                <div class="info-box" id="display-name">Loading...</div>
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <div class="info-box" id="display-email">Loading...</div>
+            </div>
+        </div>
+
+        <!-- 2. SECURITY -->
+        <div class="settings-section">
+            <h2 class="section-title">Security</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">
+                If you wish to change your password, click the button below. We will send a reset link to your email address.
+            </p>
+            <button class="btn-action" onclick="resetPassword()">
+                <i class="fa-solid fa-key"></i> Send Reset Email
+            </button>
+        </div>
+
+        <!-- 3. DATA MANAGEMENT -->
+        <div class="settings-section danger-zone">
+            <h2 class="section-title" style="color: var(--danger);">Danger Zone</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">
+                Permanently delete your account and all your posts. This action cannot be undone.
+            </p>
+            
+            <button id="initial-delete-btn" class="btn-danger" onclick="showDeleteConfirm()">
+                <i class="fa-solid fa-trash-can"></i> Delete My Account
+            </button>
+
+            <div id="delete-confirm-area" style="display: none;">
+                <label style="color: var(--danger);">Enter Password to Confirm Deletion</label>
+                <input type="password" id="delete-password" class="confirm-input" placeholder="Your Password" style="display: block;">
+                <button class="btn-danger" style="margin-top: 15px; background: var(--danger); color: white;" onclick="finalDeleteAccount()">
+                    Permanently Delete 
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://hitozwkuouewwevatclt.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpdG96d2t1b3Vld3dldmF0Y2x0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxNjA4NjMsImV4cCI6MjA5NDczNjg2M30.nAYOx7sGN_XYnsi5SN3t-XgywwfFhILageRtYFtzWm4";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function loadSettings() {
+            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+            if (userError || !user) {
+                   window.location.href = 'index.html';
+                   return;
+               }
+
+            const { data: profile } = await supabaseClient
+                .from('profiles')
+                .select('full_name')
+                .eq('id', user.id)
+                .single();
+
+            const finalName = profile?.full_name || user.user_metadata?.full_name || "User";
+            document.getElementById('display-name').innerText = finalName;
+            document.getElementById('display-email').innerText = user.email;
+        }
+
+        async function resetPassword() {
+            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+            
+            if (userError || !user) {
+                alert("Error: User session not found. Please log in again.");
+                return;
+            }
+
+            // Correctly targets reset-password.html on your current application deployment path origin
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(user.email, {
+                redirectTo: window.location.origin + '/reset-password.html',
+            });
+            
+            if (!error) {
+                alert("A password reset email has been sent to you. Please check your inbox and click the link to configure your new credentials.");
+            } else {
+                alert("Error setting up reset request: " + error.message);
+            }
+        }
+
+        function showDeleteConfirm() {
+            if(confirm("Are you sure? This will hide your profile and data immediately before final deletion.")) {
+                document.getElementById('initial-delete-btn').style.display = 'none';
+                document.getElementById('delete-confirm-area').style.display = 'block';
+            }
+        }
+
+        async function finalDeleteAccount() {
+            const password = document.getElementById('delete-password').value;
+            if (!password) {
+                alert("Please enter your password to proceed.");
+                return;
+            }
+
+            const { data: { user } } = await supabaseClient.auth.getUser();
+            
+            // Step 1: Re-authenticate the user with the password to verify identity
+            const { error: signInError } = await supabaseClient.auth.signInWithPassword({
+                email: user.email,
+                password: password,
+            });
+
+            if (signInError) {
+                alert("Incorrect password.");
+                return;
+            }
+
+            // Step 2: Final confirmation
+            alert("Identity verified. For security compliance, please contact support to finalize the permanent removal of your record from the database.");
+        }
+
+        loadSettings();
+    </script>
+    <!-- Code injected by live-server -->
+    <script>
+        // <![CDATA[  <-- For SVG support
+        if ('WebSocket' in window) {
+            (function () {
+                function refreshCSS() {
+                    var sheets = [].slice.call(document.getElementsByTagName("link"));
+                    var head = document.getElementsByTagName("head")[0];
+                    for (var i = 0; i < sheets.length; ++i) {
+                        var elem = sheets[i];
+                        var parent = elem.parentElement || head;
+                        parent.removeChild(elem);
+                        var rel = elem.rel;
+                        if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+                            var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+                            elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+                        }
+                        parent.appendChild(elem);
+                    }
+                }
+                var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+                var address = protocol + window.location.host + window.location.pathname + '/ws';
+                var socket = new WebSocket(address);
+                socket.onmessage = function (msg) {
+                    if (msg.data == 'reload') window.location.reload();
+                    else if (msg.data == 'refreshcss') refreshCSS();
+                };
+                if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+                    console.log('Live reload enabled.');
+                    sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+                }
+            })();
+        }
+        else {
+            console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+        }
+        // ]]>
+    </script>
+</body>
+</html>

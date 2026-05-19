@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform - Login & Reset</title>
+    
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --bg-body: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-soft: #6b7280;
+            --border: #e5e7eb;
+            --input-focus: #6366f1;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            transition: all 0.3s ease; 
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 24px;
+            background: var(--card-bg);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        h2 { 
+            font-weight: 700; 
+            margin-bottom: 8px; 
+        }
+
+        .subtitle { 
+            color: var(--text-soft); 
+            font-size: 14px; 
+            margin-bottom: 30px; 
+        }
+                
+        /* Containers */
+        .signup-fields, 
+        #reset-password-fields, 
+        #login-signup-container { 
+            animation: fadeIn 0.4s ease; 
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(-5px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+                
+        .input-group { 
+            margin-bottom: 18px; 
+            text-align: left; 
+        }
+
+        label { 
+            display: block; 
+            font-size: 13px; 
+            font-weight: 600; 
+            margin-bottom: 6px; 
+            margin-left: 4px; 
+        }
+
+        .input-wrapper { 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: #fcfcfd;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus { 
+            border-color: var(--input-focus); 
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); 
+        }
+
+        input.invalid { 
+            border-color: var(--error); 
+            background: #fffafb; 
+        }
+
+        .toggle-password { 
+            position: absolute; 
+            right: 16px; 
+            cursor: pointer; 
+            color: var(--text-soft); 
+        }
+                
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover { 
+            background-color: #4f46e5; 
+            transform: translateY(-1px); 
+        }
+
+        .footer-links { 
+            margin-top: 24px; 
+            border-top: 1px solid var(--border); 
+            padding-top: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+        }
+
+        .toggle-link, 
+        .forgot-link { 
+            font-size: 14px; 
+            color: var(--primary-color); 
+            cursor: pointer; 
+            text-decoration: none; 
+            font-weight: 500; 
+        }
+
+        .status-msg { 
+            margin-top: 15px; 
+            font-size: 14px; 
+            min-height: 20px; 
+            font-weight: 500; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-card">
+    <h2 id="auth-title">Login</h2>
+    <p class="subtitle" id="auth-subtitle">Welcome back!</p>
+
+    <!-- Main Auth Form Container -->
+    <div id="login-signup-container">
+        
+        <div id="signup-fields" class="signup-fields" style="display: none;">
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="fullname" placeholder="Full Name">
+            </div>
+            <div class="input-group">
+                <label>Birthday</label>
+                <input type="text" id="birthday" placeholder="YYYY-MM-DD" maxlength="10">
+            </div>
+        </div>
+
+        <div class="input-group" id="email-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="example@mail.com">
+        </div>
+
+        <div class="input-group" id="password-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" placeholder="••••••••">
+                <i class="fa-solid fa-eye toggle-password" id="eyeIcon" onclick="togglePasswordVisibility('password', 'eyeIcon')"></i>
+            </div>
+        </div>
+
+        <button id="auth-btn" onclick="handleAuth()">Login</button>
+    </div>
+
+    <!-- Updated Reset Password Form Container with Confirm Password -->
+    <div id="reset-password-fields" style="display: none;">
+        
+        <div class="input-group">
+            <label>New Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="new-password" placeholder="Min 6 characters">
+                <i class="fa-solid fa-eye toggle-password" id="resetEyeIcon1" onclick="togglePasswordVisibility('new-password', 'resetEyeIcon1')"></i>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Confirm New Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="confirm-password" placeholder="Repeat password">
+                <i class="fa-solid fa-eye toggle-password" id="resetEyeIcon2" onclick="togglePasswordVisibility('confirm-password', 'resetEyeIcon2')"></i>
+            </div>
+        </div>
+
+        <button onclick="updateUserPassword()">Update Password</button>
+    </div>
+
+    <div class="status-msg" id="status"></div>
+
+    <div class="footer-links" id="footer-links">
+        <div class="forgot-link" onclick="handleForgotPassword()">Forgot password?</div>
+        <div class="toggle-link" id="toggle-text" onclick="toggleAuth()">Don't have an account? Sign Up</div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://pmwiqfloshdpaukfriko.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtd2lxZmxvc2hkcGF1a2ZyaWtvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2OTcwODcsImV4cCI6MjA5NDI3MzA4N30.fyUIVBkpIsQ6pmAtEjvyn9xaNnM_n7D_4DhQtU3V_DU";
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let isLoginMode = true;
+
+    // Helper to change UI view to Password Reset Mode
+    function showResetPasswordUI() {
+        document.getElementById('login-signup-container').style.display = "none";
+        document.getElementById('footer-links').style.display = "none";
+        document.getElementById('auth-title').innerText = "New Password";
+        document.getElementById('auth-subtitle').innerText = "Create a secure password for your account";
+        document.getElementById('reset-password-fields').style.display = "block";
+    }
+
+    // --- 1. SESSION LISTENER & INITIAL CHECK ---
+    client.auth.onAuthStateChange(async (event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+            showResetPasswordUI();
+        }
+    });
+
+    // Check on page load if access token is present in hash context
+    window.addEventListener('DOMContentLoaded', () => {
+        if (window.location.hash && window.location.hash.includes('type=recovery')) {
+            showResetPasswordUI();
+        }
+    });
+
+    // --- 2. PASSWORD UPDATE LOGIC ---
+    async function updateUserPassword() {
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        if (newPassword.length < 6) return updateStatus("Password too short!", "var(--error)");
+        if (newPassword !== confirmPassword) return updateStatus("Passwords do not match!", "var(--error)");
+
+        updateStatus("Saving new password...", "var(--text-soft)");
+        const { error } = await client.auth.updateUser({ password: newPassword });
+
+        if (error) {
+            updateStatus(error.message, "var(--error)");
+        } else {
+            updateStatus("Password updated! Logging you in...", "var(--success)");
+            setTimeout(() => { window.location.href = 'profile.html'; }, 2000);
+        }
+    }
+
+    // --- 3. STANDARD FUNCTIONS ---
+    document.getElementById('birthday').addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g, '');
+        if (v.length > 4 && v.length <= 6) {
+            v = v.slice(0, 4) + '-' + v.slice(4);
+        } else if (v.length > 6) {
+            v = v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8);
+        }
+        e.target.value = v;
+    });
+
+    function togglePasswordVisibility(inputId, iconId) {
+        const pass = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        pass.type = pass.type === 'password' ? 'text' : 'password';
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    }
+
+    function toggleAuth() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('auth-title').innerText = isLoginMode ? 'Login' : 'Create Account';
+        document.getElementById('auth-btn').innerText = isLoginMode ? 'Login' : 'Sign Up';
+        document.getElementById('signup-fields').style.display = isLoginMode ? 'none' : 'block';
+        document.getElementById('toggle-text').innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
+        document.getElementById('status').innerText = "";
+    }
+
+    function updateStatus(msg, color) {
+        const s = document.getElementById('status');
+        s.innerText = msg;
+        s.style.color = color;
+    }
+
+    async function handleAuth() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        if (!email || !password) return updateStatus("Empty fields!", "var(--error)");
+
+        updateStatus("Loading...", "var(--text-soft)");
+
+        if (isLoginMode) {
+            const { error } = await client.auth.signInWithPassword({ email, password });
+            if (error) updateStatus(error.message, "var(--error)");
+            else window.location.href = 'profile.html';
+        } else {
+            const name = document.getElementById('fullname').value;
+            const dob = document.getElementById('birthday').value;
+            const { data, error } = await client.auth.signUp({
+                email, password,
+                options: { data: { full_name: name, birthday: dob } }
+            });
+
+            if (error) updateStatus(error.message, "var(--error)");
+            else if (data.user && data.user.identities && data.user.identities.length === 0) {
+                updateStatus("Email already taken!", "var(--error)");
+            } else {
+                updateStatus("Check your email to confirm!", "var(--success)");
+            }
+        }
+    }
+
+    async function handleForgotPassword() {
+        const email = document.getElementById('email').value;
+        if (!email) return updateStatus("Enter email first", "var(--error)");
+                
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.href
+        });
+                
+        updateStatus(error ? error.message : "Reset link sent!", error ? "var(--error)" : "var(--success)");
+    }
+</script>
+
+</body>
+</html>
